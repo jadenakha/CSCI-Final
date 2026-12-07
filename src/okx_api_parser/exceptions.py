@@ -24,6 +24,7 @@ class okxResponseException(ResponseException):
             code: str,
             msg: str
         ) -> None:
+
         self.code = code
         self.msg = msg
         super().__init__(f"OKX Response Error: Code {self.code} | msg = {self.msg}")

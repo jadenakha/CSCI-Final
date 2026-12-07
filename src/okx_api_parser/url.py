@@ -7,7 +7,8 @@ Raises
 exc
     _description_
 """
-from typing import Dict, Any, Optional, List
+from typing import Any, Optional
+from okx_api_parser.exceptions import ResponseException
 import requests # https://requests.readthedocs.io/en/latest/api/#
 
 class BaseURL:
@@ -28,9 +29,9 @@ class BaseURL:
         self.url = url
         self.timeout = timeout
 
-    def get_request(self, path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any] | List[Any]:
+    def get_request(self, path: str, params: Optional[dict[str, Any]] = None) -> dict[str, Any] | list[Any]:
         """
-        Composable way to query into a respective form. We do not handle errors as the request library has its own handling, and other edge cases (defined by exchange return messages) can be handled in the composable class.
+        Composable way to query into a respective form. 
 
         Parameters
         ----------
@@ -44,9 +45,21 @@ class BaseURL:
         Dict[str, Any] | List[Any]
             Expected return format of most REST APIs for us
         """
+        if path[0] == "/": # Prevents "//"
+            path = path[1:]
+
         conjoined_url: str = f"{self.url}/{path}"
+        try:
+            reqw: requests.Response = requests.get(
+                conjoined_url, 
+                params, 
+                timeout = self.timeout
+            )
+            reqw.raise_for_status() # Only raises if an HTTP Error occurs, see https://www.geeksforgeeks.org/python/response-raise_for_status-python-requests/
 
-        reqw: requests.Response = requests.get(conjoined_url, params, timeout = self.timeout)
-        return reqw.json()
+            return reqw.json()
 
-
+        except requests.exceptions.HTTPError as httperr:
+            raise ResponseException(f"HTTP Error Occured: {httperr}") from httperr
+        except requests.exceptions.RequestException as exc:
+            raise ResponseException(f"Request Failed! : {exc}") from exc

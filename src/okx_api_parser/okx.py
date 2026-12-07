@@ -1,11 +1,12 @@
 from okx_api_parser.exceptions import okxResponseException
 from okx_api_parser.url import BaseURL
-from typing import Dict, Any, Optional
+from typing import Any, Optional
 
 
 class okxAPI(BaseURL):
     """
-    Derived from https://my.okx.com/docs-v5/en/?language=shell#public-data-rest-api-get-instruments, this serves as an example for composability offered by classes above.
+    Derived from https://my.okx.com/docs-v5/en/?language=shell#public-data-rest-api-get-instruments, 
+    this serves as an example for composability offered by classes above.
 
     Parameters
     ----------
@@ -14,7 +15,7 @@ class okxAPI(BaseURL):
 
     Returns
     -------
-    Dict[str, Any]
+    dict[str, Any]
         The response format of OKX.
 
     Raises
@@ -33,8 +34,8 @@ class okxAPI(BaseURL):
     def get_okx(
             self, 
             path: str, 
-            params: Optional[Dict[str, Any]] = None
-        ) -> Dict[str, Any]:
+            params: Optional[dict[str, Any]] = None
+        ) -> dict[str, Any]:
         """
         Wraps the get_request from inherited class BaseURL with api specific error handling.
 
@@ -42,12 +43,12 @@ class okxAPI(BaseURL):
         ----------
         path : str
             The path after your base URL. For example, base is okx.com, and you would like to read from /api/v5/public/instruments... you'd put it here.
-        params : Optional[Dict[str, Any]], optional
+        params : Optional[dict[str, Any]], optional
             Allows you to input parameters for any link as required from documentation, by default None
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Expected return format of relevant OKX apis
 
         Raises
@@ -59,18 +60,20 @@ class okxAPI(BaseURL):
             path, 
             params=params
         )
+
         if okx_request["code"] != "0": # type: ignore because OKX will always return these
             raise okxResponseException(
                 okx_request["code"], # type: ignore
                 okx_request["msg"] # type: ignore
-            ) 
+            )
+
         return okx_request # type: ignore
 
     def validate_ticker(
             self, 
             inst_type: str, 
             inst_id: Optional[str] = None
-        ) -> Dict[str, Any]:
+        ) -> dict[str, Any]:
         """
         Validates if a ticker exists.
 
@@ -83,10 +86,14 @@ class okxAPI(BaseURL):
 
         Returns
         -------
-        Dict[str, Any]
+        dict[str, Any]
             Expected format for requests.
         """
-        req = self.get_okx("/api/v5/public/instruments", params={"instType": inst_type, "instId": inst_id})
+
+        req = self.get_okx(
+            "/api/v5/public/instruments", 
+            params={"instType": inst_type, "instId": inst_id}
+        )
         return req
 
 if __name__ == "__main__":
